@@ -92,7 +92,7 @@ def tex(text: str, count: str | None = None) -> str:
         return hold(r"Section~\ref{sec:" + key + "}")
 
     text = re.sub(r"\{(fig|sec|tab):(\w+)\}", ref, text)
-    out = esc(text)
+    out = esc(text).replace("1e--9", "1e-9").replace("1e-9", r"$10^{-9}$")
     return re.sub(r"\x00(\d+)\x00", lambda m: holders[int(m.group(1))], out)
 
 
@@ -109,22 +109,23 @@ def blocks(items: list[tuple], count: str = "text") -> str:
             out.append("\\begin{equation}\n" + b[1] + "\n\\end{equation}\n")
         elif kind == "code":
             WORDS[count] += len(re.findall(r"\S+", b[1]))
-            out.append("\\begin{footnotesize}\\begin{verbatim}\n" + b[1] + "\n\\end{verbatim}\\end{footnotesize}\n")
+            out.append("\\par\\medskip\\noindent\\begin{minipage}{\\linewidth}\\footnotesize\n\\begin{verbatim}\n" + b[1]
+                       + "\n\\end{verbatim}\n\\end{minipage}\\par\\medskip\n")  # a listing never splits across pages
         elif kind == "table":
             _, key, cap, rows = b
             TAB_ORDER.append(key)
             WORDS[count] += sum(len(a.split()) + len(c.split()) for a, c in rows) + 2
             body = "".join("\\texttt{" + esc(a) + "} & " + esc(c) + " \\\\\n" for a, c in rows)
-            out.append("\\begin{table}[!ht]\n\\centering\\small\n"
+            out.append("\\begin{table}[!htbp]\n\\centering\\small\n"
                        f"\\caption{{{tex(cap, count)}}}\n\\label{{tab:{key}}}\n"
-                       "\\begin{tabular}{@{}p{3.7cm}p{11.0cm}@{}}\n\\hline\n\\textbf{Module} & \\textbf{Function} \\\\\n\\hline\n"
-                       + body + "\\hline\n\\end{tabular}\n\\end{table}\n")
+                       "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}p{3.75cm}X@{}}\n\\hline\n\\textbf{Module} & \\textbf{Function} \\\\\n\\hline\n"
+                       + body + "\\hline\n\\end{tabularx}\n\\end{table}\n")
         elif kind == "fig":
             _, key, fname, cap = b
             FIG_ORDER.append(key)
             shutil.copy(HERE / "figures" / f"{fname}.pdf", OUTDIR / "figures" / f"{fname}.pdf")
-            width = "0.92" if key == "arch" else "0.62"
-            out.append("\\begin{figure}[!ht]\n\\centering\n"
+            width = {"arch": "0.92", "audit": "0.80"}.get(key, "0.62")
+            out.append("\\begin{figure}[!htbp]\n\\centering\n"
                        f"\\includegraphics[width={width}\\textwidth]{{figures/{fname}.pdf}}\n"
                        f"\\caption{{{tex(cap, count)}}}\n\\label{{fig:{key}}}\n\\end{{figure}}\n")
     return "\n".join(out)
@@ -132,7 +133,7 @@ def blocks(items: list[tuple], count: str = "text") -> str:
 
 # ---- front matter ----------------------------------------------------------------------------------------------
 head, rest = TEMPLATE.split("\\begin{document}", 1)
-head = head.replace("\\usepackage{hyperref}", "\\usepackage{hyperref}\n\\usepackage{url}")
+head = head.replace("\\usepackage{hyperref}", "\\usepackage{tabularx}\n\\usepackage{float}\n\\setlength{\\emergencystretch}{2em}\n\\usepackage{hyperref}\n\\usepackage{url}\n\\hypersetup{hidelinks}")
 head = head.replace("\\setlength{\\parindent}{0pt}", "\\setlength{\\parindent}{0pt}\n\\setlength{\\parskip}{4pt}")  # readable paragraph gaps
 authors = []
 for i, a in enumerate(C.AUTHORS):
@@ -143,7 +144,7 @@ front = (
     "\\begin{document}\n\\renewcommand{\\labelenumii}{\\arabic{enumi}.\\arabic{enumii}}\n\n\\begin{frontmatter}\n\n"
     f"\\title{{{esc(C.TITLE)}}}\n\n" + "\n".join(authors) + "\n\\cortext[cor1]{Corresponding author}\n\n" + affs + "\n\n"
     "\\begin{abstract}\n" + tex(C.ABSTRACT, "abstract") + "\n\\end{abstract}\n\n"
-    "\\begin{keyword}\n" + " \\sep ".join(esc(k) for k in C.KEYWORDS) + "\n\\end{keyword}\n\n\\end{frontmatter}\n\n"
+    "\\begin{keyword}\n" + " \\sep ".join(esc(k).replace(" ", "~") for k in C.KEYWORDS) + "\n\\end{keyword}\n\n\\end{frontmatter}\n\n"
     "%\\linenumbers\n\n"
 )
 
@@ -157,11 +158,11 @@ names = {
     "C6": r"Compilation requirements, operating environments \& dependencies", "C7": "If available Link to developer documentation/manual",
     "C8": "Support email for questions",
 }
-table = ("\\section*{Required Metadata}\n\n\\section*{Current code version}\n\n"
-         "\\begin{table}[!h]\n\\begin{tabular}{|l|p{6.5cm}|p{6.5cm}|}\n\\hline\n"
+table = ("\\clearpage\n\\section*{Required Metadata}\n\n\\section*{Current code version}\n\n"
+         "\\begin{table}[H]\n\\small\n\\begin{tabularx}{\\textwidth}{|l|>{\\raggedright\\arraybackslash}p{0.36\\textwidth}|>{\\raggedright\\arraybackslash}X|}\n\\hline\n"
          "\\textbf{Nr.} & \\textbf{Code metadata description} & \\textbf{Please fill in this column} \\\\\n\\hline\n"
          + "".join(f"{k} & {names[k]} & {meta_rows[k]} \\\\\n\\hline\n" for k in meta_rows)
-         + "\\end{tabular}\n\\caption{Code metadata (mandatory)}\n\\label{tab:meta}\n\\end{table}\n\n")
+         + "\\end{tabularx}\n\\caption{Code metadata (mandatory)}\n\\label{tab:meta}\n\\end{table}\n\n")
 
 # ---- main text (the template's numbered list of the five mandatory sections) ----------------------------------------
 arch = C.SECTIONS["architecture"]
@@ -187,7 +188,9 @@ tail = "".join(f"\\section*{{{esc(h)}}}\n\n{tex(t, 'other')}\n\n" for h, t in de
 bib = "\\begin{thebibliography}{00}\n\n" + "\n\n".join(
     f"\\bibitem{{{k}}} {text}" for k, text in C.REFS) + "\n\n\\end{thebibliography}\n\n"
 bib = bib.replace("\\bibitem{", "\\bibitem{")
-final = ("\\section*{Current executable software version}\n\n" + esc(C.EXEC_VERSION) + "\n\n\\end{document}\n")
+final = ("\\section*{Current executable software version}\n\n"
+         + esc(C.EXEC_VERSION).replace(f"pip install pynhts=={C.VERSION}", f"\\texttt{{pip install pynhts=={C.VERSION}}}")
+         + "\n\n\\end{document}\n")
 
 doc = head + front + table + main + tail + bib + final
 (OUTDIR / "pynhts_softwarex.tex").write_text(doc, encoding="utf8")
@@ -201,14 +204,14 @@ assert SEC_USED <= set(SEC_LABELS)
 total = WORDS["abstract"] + WORDS["text"]
 print("words:", WORDS, "| counted against the 4,000-word limit (abstract + running text + captions + code):", total)
 assert total <= 4000, "over the journal's word limit: cut text, do not squeeze the format"
-assert WORDS["abstract"] <= 250, "abstract over 250 words"
+assert WORDS["abstract"] <= 130, "abstract over about 100 words (template: ca. 100 words)"
 print("figures:", FIG_ORDER, "| citations:", len(CITED), "| TODO tags:", len(re.findall(r"\[\[AUTHOR-", doc)))
 
 # ---- compile ---------------------------------------------------------------------------------------------------------------
 if "--no-pdf" not in sys.argv:
     exe = shutil.which("pdflatex")
     if exe:
-        for _ in range(2):
+        for _ in range(3):
             r = subprocess.run([exe, "-interaction=nonstopmode", "-halt-on-error", "pynhts_softwarex.tex"], cwd=OUTDIR,
                                capture_output=True, text=True)
             if r.returncode:

@@ -1,3 +1,30 @@
+# SoftwareX submission notes — final check of 2026-12-10 (supersedes the older notes below where they differ)
+
+## Upload set: `paper/softwarex/submission/`
+
+| File | Editorial Manager field |
+|---|---|
+| `01_Manuscript_pynhts_SoftwareX.pdf` | Manuscript (compiled with the official `elsarticle.cls` 2026/01/09, v3.5) |
+| `02_LaTeX_sources_pynhts.zip` | LaTeX source files (`.tex` + three figure PDFs; references inside the `.tex`; compiles standalone) |
+| `03_Highlights.docx` (or `.txt`) | Highlights (5 bullets, 76-81 characters each) |
+| `04_Cover_letter.docx` | Cover letter |
+
+## What changed in the final check
+* Abstract cut from 248 to 124 words (the OSP template asks for "ca. 100 words").
+* "every release is archived" was not true (only 0.8.0 and 0.8.1 are on Zenodo): rewritten; the cover letter now gives the all-versions DOI instead of the 0.8.1 DOI; its `[[AUTHOR-TODO]]` removed.
+* Related work: the R data packages nhts2017 and tripaccess added (refs 25, 26); later references renumbered (31 in total, order asserted by the build).
+* NPTS 1983-1995 mentioned as public but not covered, so "four waves" is not read as "all NHTS data".
+* Fig. 2 labels: identifier + first author + year (P04 non-US survey and P08 duplicate explained in the caption).
+* Layout: no overfull boxes (were 7), metadata table kept under its heading, code listings never split across pages, `10^{-9}` typeset, keywords no longer split across pages, CRediT in the standard form ("Writing – original draft").
+* Example 3 says the YAML file is in the repository (it is not installed by pip).
+* `final/*_EN.docx` and both Persian copies were NOT rebuilt and are now older than the manuscript; use them only as reading copies.
+
+## BLOCKING before you press Submit (cannot be done from here)
+1. **Archive 0.10.0 on Zenodo** (create the GitHub release `v0.10.0`; tag exists locally, push it with `git push origin v0.10.0`). The paper says that the version described is archived on Zenodo; today only 0.8.0/0.8.1 are. Optional: put the new version DOI in `content.py` (`VERSION_DOI`) and rebuild.
+2. **Check that `pip install pynhts==0.10.0` works** (PyPI could not be reached from here; `dist/` holds only 0.9.0). The release workflow publishes on a GitHub release.
+3. **CRediT vs software record:** A. Mazaheri is credited with Software, but `CITATION.cff` and `.zenodo.json` list only S. S. Naseralavi. Add her to both before archiving 0.10.0 (then also add her to reference [31]), or change the CRediT roles. Both authors must read and approve the final PDF.
+4. Confirm the competing-interest and funding sentences in the declarations tool; check the APC on the journal page.
+
 # SoftwareX submission notes (Original Software Publication), LaTeX route, prepared 2026-10-22
 
 **کارهای دستیِ نویسندگان پیش از ارسال (فارسی):**

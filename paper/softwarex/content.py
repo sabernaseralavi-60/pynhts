@@ -13,8 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "docs" / "paper_data_audit" / "results"
 
-VERSION = "0.8.1"
-VERSION_DOI = "10.5281/zenodo.23575312"
+VERSION = "0.10.1"
+# concept DOI: always resolves to the latest archived version (0.10.1 is archived by the GitHub release v0.10.1)
+VERSION_DOI = "10.5281/zenodo.23573454"
 CONCEPT_DOI = "10.5281/zenodo.23573454"
 REPO = "https://github.com/sabernaseralavi-60/pynhts"
 
@@ -49,25 +50,19 @@ AFFILS = {
     "b": "Department of Civil and Environmental Engineering, Tarbiat Modares University, Tehran 1411944961, Iran",
 }
 AUTHORS = [
-    {"name": "Seyed Saber Naseralavi", "aff": "a", "email": "saber_naseralavi@uk.ac.ir", "corresponding": True},
+    {"name": "Seyedsaber Naseralavi", "aff": "a", "email": "saber_naseralavi@uk.ac.ir", "corresponding": True},
     {"name": "Akram Mazaheri", "aff": "b", "email": "akram.mazaheri.010@gmail.com", "corresponding": False},
 ]
 SUPPORT_EMAIL = "saber_naseralavi@uk.ac.ir"
 
 ABSTRACT = (
-    "The US National Household Travel Survey (NHTS) is the main public source of US household travel data, and four waves "
-    "(2001, 2009, 2017 and 2022) are freely available. Using them correctly is harder than it looks: weights and variance "
-    "designs differ by wave, the same code can mean different things in different waves, skipped questions are stored as "
-    "numbers, and trip weights give annual rather than daily totals. These details are rarely stated in papers, so published "
-    "results are difficult to reproduce or to compare. pynhts is an open-source Python library that downloads and verifies the "
-    "official files, converts them to typed Parquet, joins the four tables without silent errors, and computes estimates with "
-    "the variance method of each wave (jackknife replicate weights for 2001, 2009 and 2017; Taylor linearisation for 2022). "
-    "It adds validated crosswalks between waves, guards for top-coded and non-answer values, and a study module that turns a "
-    "written research statement into an analysis file with a sample-flow table. Validation is part of the package: 142 of 175 "
-    "figures printed in official reports reproduce completely, Taylor-series errors agree with R to 1e-9, and 22 published "
-    f"studies were rebuilt and {AUD_N:,} printed numbers graded. The rebuilding recovered unstated rules, such as the base of "
-    "a percentage and the definition of a weekend, that move published values by several per cent. The package is young and "
-    "has no external users yet; its contribution is a tested, documented way to state and check the assumptions of NHTS analyses."
+    "pynhts is an open-source Python library for the public-use files of the US National Household Travel Survey (NHTS) "
+    "of 2001, 2009, 2017 and 2022. Weights, variance designs and codes differ between waves, skipped questions are stored "
+    "as numbers, and trip weights add up to annual totals, so correct use is harder than it looks. pynhts downloads and "
+    "verifies the official files, joins their tables without silent errors, computes each estimate with the variance method "
+    "of its wave, maps codes between waves only where their meaning matches, and lets analysts state sample rules as code. "
+    "It reproduces 142 of 175 figures printed in official reports. Rebuilding 22 published studies graded "
+    f"{AUD_N:,} printed numbers and recovered unstated rules that move published values by several per cent."
 )
 
 KEYWORDS = ["National Household Travel Survey", "travel survey", "replicate weights", "survey statistics", "reproducibility", "Python"]
@@ -77,7 +72,7 @@ META = [
     ("C2", REPO),
     ("C3", "BSD 3-Clause License"),
     ("C4", "git"),
-    ("C5", "Python 3; NumPy, pandas, PyArrow, pooch, PyYAML; optional: matplotlib, PyTorch"),
+    ("C5", "Python 3; NumPy, pandas, PyArrow, pooch, PyYAML; optional: matplotlib, PyTorch, SciPy"),
     ("C6", "Python 3.10 or newer on Linux, Windows or macOS (continuous integration on Linux and Windows); "
            "about 0.4 GB of Parquet per wave and 1.8 GB of raw CSV for 2017, which can be deleted after conversion"),
     ("C7", REPO + "/tree/main/docs"),
@@ -89,7 +84,8 @@ SECTIONS: dict[str, list[tuple]] = {}
 SECTIONS["motivation"] = [
     ("p", "The National Household Travel Survey (NHTS), sponsored by the US Federal Highway Administration (FHWA), is the "
           "main public source of information on how US households travel: who makes trips, by which mode, for which purpose "
-          "and over what distance [1]. Public-use files exist for 2001, 2009, 2017 and 2022, each with four linked tables "
+          "and over what distance [1]. Public-use files exist for the NHTS waves of 2001, 2009, 2017 and 2022 (the earlier "
+          "Nationwide Personal Transportation Surveys of 1983 to 1995 are not covered here), each with four linked tables "
           "(households, persons, trips, vehicles), sampling weights and, for three waves, replicate weights. The files are used "
           "for many topics. Recent examples are access to health care [2], the mobility of older adults across waves [3-5], "
           "taxi and ridehailing use [6,7], ridesharing and vehicle ownership [8], alternative fuel vehicles [9], vehicle miles "
@@ -110,8 +106,8 @@ SECTIONS["motivation"] = [
           "methods [18,19], and name insufficient methodological detail and the lack of code sharing among the barriers [19]; "
           "agent-based travel-demand research is rarely replicable when it rests on proprietary data and tools [20]. In the "
           "wider research-software community, the FAIR principles have been adapted to software [21,22] and principles for "
-          "software citation have been proposed [23]. pynhts follows them in practice: every release is archived with a "
-          "persistent identifier and a machine-readable citation file."),
+          "software citation have been proposed [23]. pynhts follows them in practice: the version described here is archived "
+          "with a persistent identifier, and the repository holds a machine-readable citation file (CITATION.cff)."),
     ("p", "pynhts addresses these problems in one Python package. It (i) fetches and verifies the official files and exposes them "
           "as typed tables that cannot be merged wrongly, (ii) computes every estimate with the variance method of its wave, "
           "(iii) maps codes between waves only where the meaning is shown to be the same, (iv) requires the analyst to state "
@@ -120,13 +116,14 @@ SECTIONS["motivation"] = [
           "explicit, testable and reusable. A user installs the package, downloads a wave with one command, loads it lazily, "
           "and asks for weighted statistics, rates, harmonised categories or a complete study ({sec:examples}). Results carry "
           "the wave, weight, variance design and unit, so a table footnote can be written from the result itself."),
-    ("p", "Related work. The R package summarizeNHTS [24] downloads and summarises NHTS data, and the R survey package [25] "
-          "offers general replicate-weight and Taylor-series analysis that users can apply to NHTS data after setting up the "
-          "design themselves. The Python package samplics [26] covers complex-sample estimation in general but does not know "
+    ("p", "Related work. The R package summarizeNHTS [24] downloads and summarises NHTS data; the R data packages nhts2017 [25] "
+          "and tripaccess [26] repackage the 2017 files (nhts2017 also those of 2022) in ready-to-use form, tripaccess as "
+          "unweighted subsets; and the R survey package [27] offers general replicate-weight and Taylor-series analysis that "
+          "users can apply to NHTS data after setting up the design themselves. The Python package samplics [28] covers complex-sample estimation in general but does not know "
           "the NHTS files, codes or weights. A search of GitHub and PyPI on 22 October 2026 (queries \"NHTS python\" and "
           "\"national household travel survey\", and the package names nhts, nhts-py and summarizenhts) found analysis scripts "
           "for single projects and no other general Python package for NHTS access. The variance estimators follow the "
-          "standard replicate-weight theory [27] and the weighting report of the 2017 survey [28]."),
+          "standard replicate-weight theory [29] and the weighting report of the 2017 survey [30]."),
 ]
 
 SECTIONS["architecture"] = [
@@ -144,7 +141,7 @@ SECTIONS["architecture"] = [
     ("p", "pynhts.stats implements the stratified jackknife of the 2017 weighting design. With 14 variance strata of 7 units, the "
           "variance of an estimate is 6/7 times the sum over the 98 replicates of the squared deviation of the replicate "
           "estimate from the full estimate, and the margin of error (MOE) is the t quantile with 98 degrees of freedom times "
-          "the standard error [27,28]:"),
+          "the standard error [29,30]:"),
     ("eq", r"\hat V(\hat\theta)=\frac{6}{7}\sum_{r=1}^{98}\bigl(\hat\theta_r-\hat\theta\bigr)^{2},\qquad "
            r"\mathrm{MOE}=t_{0.975,\,98}\,\sqrt{\hat V(\hat\theta)}."),
     ("p", "The 2009 and 2001 files have 100 and 99 replicates with their own factors. The 2022 file has no replicate weights, so "
@@ -157,7 +154,8 @@ SECTIONS["architecture"] = [
           "exact, approximate or nested, with the evidence in the data. The analysis layer contains aggregate (trips to persons or "
           "households with an explicit missing-value policy and true zeros), features (93 documented variables with lineage), "
           "study (below), trends (per-wave estimates; pooling is refused for non-comparable concepts), transform (splits by "
-          "household so that train and test sets do not share a household) and tables and viz for reporting. "
+          "household so that train and test sets do not share a household), models and validate (design-aware "
+          "regression and leakage-safe classifier scoring) and tables and viz for reporting. "
           "pynhts.recipes encodes the numbers printed in official reports together with the expected status of each, and a "
           "generated report lists every gap. A small bridge exports tables to NumPy arrays, PyTorch tensors and household graphs."),
     ("h", "Software functionalities"),
@@ -165,13 +163,15 @@ SECTIONS["architecture"] = [
           "tables of each wave; survey totals, means, ratios and rates with standard errors and margins of error "
           "(rates.daily_rate gives daily rates and states when a total is annual); crosswalks between waves and a combined "
           "race-and-ethnicity variable; warnings for top-coded values, national-sample-only columns and caps; and the study module. "
+          "Newer modules fit the common regression families with the wave's variance design (pynhts.models), score classifiers "
+          "without leakage (pynhts.validate) and index the official NHTS Compendium of Uses (pynhts.compendium). "
           "A Study object takes the wave, the unit of analysis, ordered sample rules (Keep, Drop, Complete), variables, the weight "
           "(or an explicit none) and stated assumptions. It returns the analysis file, a sample-flow table with the number "
           "removed by each rule, a descriptive table, a methods paragraph and a comparison with published numbers graded exact, close, "
           "acceptable or gap. It never tunes a rule to reach a number. {tab:modules} lists every module with its function. "
-          "Two aids are meant for assistants that write analysis code: AGENTS.md states the ten rules that prevent the silent "
+          "Two aids are meant for assistants that write analysis code: AGENTS.md states the twelve rules that prevent the silent "
           "errors above, and agent_eval grades an answers file on 14 tasks that contain those traps."),
-    ("table", "modules", "Modules of pynhts 0.8.1 and what each does.", [
+    ("table", "modules", f"Modules of pynhts {VERSION} and what each does.", [
         ("pynhts.io", "Verified download (SHA-256 of every archive), registration of files already on disk, deterministic Parquet cache."),
         ("pynhts.core", "Typed schema from the codebook, lazy loader with validated joins, missing-code policy, top-code and "
                         "national-sample-only flags."),
@@ -185,18 +185,22 @@ SECTIONS["architecture"] = [
                                        "with formula and lineage."),
         ("pynhts.eda, quality", "Reasons for missing values, weighted descriptives, key and weight integrity report."),
         ("pynhts.transform, trends", "Leakage-safe transformations and split by household; per-wave estimates and guarded pooling."),
+        ("pynhts.models", "OLS, logit, Poisson and negative binomial under four regimes, with the wave's variance design; "
+                          "validated against R survey."),
+        ("pynhts.validate", "Leakage audit of classifiers: split by household, resample the training part only, weighted AUC."),
         ("pynhts.tours", "Home-based work, other and non-home-based tours and FHWA-style trip chains (2017 only)."),
         ("pynhts.study", "Research statement to analysis file, sample-flow table, descriptive table, methods text and grading."),
         ("pynhts.tables, viz", "Tables as LaTeX, Markdown, HTML or Excel with a methods footnote; plots, including activity diaries."),
         ("pynhts.recipes", "Published tables with the expected status of each figure and a generated gap report."),
+        ("pynhts.compendium", "Searchable register of the official NHTS Compendium of Uses (2006-2025) with methodological advice."),
         ("pynhts.ml", "Arrays, PyTorch tensors and household graphs."),
-        ("Command line", "pynhts fetch, register and docs (official documents, hash-checked)."),
+        ("Command line", "pynhts fetch, register, docs (official documents, hash-checked) and compendium."),
     ]),
 ]
 
 SECTIONS["examples"] = [
     ("p", "Example 1 produces national estimates of the 2017 survey with design-correct margins of error."),
-    ("code", "import pynhts\nfrom pynhts import rates\nd = pynhts.load(2017)\ns = d.survey(\"person\", [\"DRIVER\"])\n"
+    ("code", "import pynhts\nfrom pynhts import rates\nd = pynhts.load(2017, replicates=True)\ns = d.survey(\"person\", [\"DRIVER\"])\n"
              "# 223.3 million drivers, MOE 0.83 million\n"
              "s.total(domain=s.rows[\"DRIVER\"] == \"01\")\n"
              "# 10.70 miles per trip, MOE 0.40\n"
@@ -226,6 +230,7 @@ SECTIONS["examples"] = [
           "9,142, 27,090 and 9,171 persons by the three rules from the 264,234 in the file, and the mean number of ridesharing "
           "uses in 30 days is 0.309 as printed."),
     ("code", "from pynhts import study as S\n"
+             "# the YAML file is in docs/examples of the repository\n"
              "spec = S.Study.from_yaml(\n"
              "    \"docs/examples/ridesharing_35_states.yaml\")\n"
              "res = spec.run(pynhts.load(2017))\n"
@@ -241,8 +246,8 @@ SECTIONS["impact"] = [
           "2009 and 2017, the control totals of the 2022 user guide, and a transit-tour study. Of these, 142 reproduce completely, "
           "8 reproduce the estimate but not the printed margin of error (the report uses another multiplier), and 25 do not; each "
           "gap is explained in the generated report where a cause is known, and no rule was changed to hide one. For 2022, "
-          "the Taylor-series errors equal those of the R survey package. There are 333 unit tests that need no data and more "
-          "than 600 tests when the real files are present, run on Linux and Windows."),
+          "the Taylor-series errors equal those of the R survey package. There are 364 unit tests that need no data and 637 "
+          "tests when the real files are present, run on Linux and Windows."),
     ("h", "Rebuilding published studies"),
     ("p", "To test whether the package supports real analyses, the data of 22 published NHTS studies were rebuilt with the package "
           "only, one script per study, and every number the study prints about its data was graded against the result: exact "
@@ -251,9 +256,9 @@ SECTIONS["impact"] = [
           f"{AUD['GAP']} gaps ({{fig:audit}}). In nine studies the analysis data could be rebuilt convincingly; in the others the printed "
           "numbers depend on sample rules or external variables that the paper does not state or that the public files do not "
           "contain. We treat each gap as a statement about the information available in the paper, not about its authors' work."),
-    ("fig", "audit", "fig2_audit_overview", "Outcome of the audit of 22 published NHTS studies (P01-P24; listed in the repository, first-audit "
-            "scripts). Bars show the share of each study's printed numbers that pynhts reproduces exactly, closely (2 %), "
-            "acceptably (5 %) or not."),
+    ("fig", "audit", "fig2_audit_overview", "Outcome of the audit of 22 published NHTS studies, labelled by their identifier in the repository, first "
+            "author and year (P04, a non-US survey, and P08, a duplicate, were excluded); n is the number of graded values. Bars show "
+            "the share of each study's printed numbers that pynhts reproduces exactly, closely (2 %), acceptably (5 %) or not."),
     ("p", f"One of the 22 studies is the authors' own earlier work on household trip generation by state [14], so that case is not "
           "independent. It states its cleaning only as removal of incomplete records and outliers. The rules that its printed tables imply "
           f"(at least one vehicle and one trip, valid income, race, life cycle and tenure) leave {P24_N:,} households against 106,287 "
@@ -279,11 +284,12 @@ SECTIONS["impact"] = [
           "study module is meant to change the daily practice of analysts by making the sample rules and the missing-value policy part of "
           "the code. We have not measured any change in practice yet."),
     ("h", "Extent of use"),
-    ("p", "The first version was released on PyPI in October 2026 and the package has had 13 releases in total; version "
-          f"{VERSION} is archived on Zenodo [29]. The package has no known external users, no publication has used it, and it has no "
+    ("p", "Since October 2026, 16 versions have been released, 15 of them on PyPI; version "
+          f"{VERSION}, the one described here, is archived on Zenodo [31]. The package has no known external users, no publication has used it, and it has no "
           "commercial use. PyPI records downloads, but they include automated mirrors, so we do not report them as users. The "
           "evidence of impact is therefore the validation and the audit, which can be repeated by anyone with the public files, "
-          "and the intended use is by researchers who analyse the NHTS and by those who review such analyses."),
+          "and the intended use is by researchers who analyse the NHTS and by those who review such analyses. No citable "
+          "publication that uses pynhts exists yet; the audit scripts in the repository are the first worked uses."),
 ]
 
 SECTIONS["conclusions"] = [
@@ -292,11 +298,10 @@ SECTIONS["conclusions"] = [
           "validation against official figures and published studies shows both that it reproduces most numbers and that the "
           "remaining differences usually come from rules that publications do not state."),
     ("p", "Limitations are clear. The package is at an alpha stage and its interface may change. It handles the public-use files "
-          "only; variables that need the restricted files (for example census-tract identifiers) are out of reach. It does not fit "
-          "models, so standard errors of regression coefficients, which need the weights to be refitted for each replicate, are not "
-          "yet provided. National weights of the 2001 national sample are not available. The replicate-weight archives of 2001 "
-          "and 2009 are large. Next steps are variance estimates for model coefficients, more crosswalks, and a repeated audit "
-          "as new studies appear."),
+          "only; variables that need the restricted files (for example census-tract identifiers) are out of reach. It fits the "
+          "common regression families with design-based standard errors, but not mixed-effects or duration models. National "
+          "weights of the 2001 national sample are not available. The replicate-weight archives of 2001 and 2009 are large. "
+          "Next steps are the 1995 and earlier waves, a detailed purpose crosswalk, and a repeated audit as new studies appear."),
 ]
 
 ACK = ("The NHTS is conducted by the US Department of Transportation, Federal Highway Administration, and distributed by Oak Ridge "
@@ -308,20 +313,20 @@ AI = ("During the preparation of this work the authors used Claude (Anthropic) a
       "references and text) and take full responsibility for the content of the publication. Numbers in the text are taken by "
       "code from the result files of the repository, and the references were checked against a bibliographic database.")
 
-# roles as dictated by the corresponding author on 2026-10-22: all research roles to A. Mazaheri, guidance and management to S. S. Naseralavi
-CREDIT = ("Seyed Saber Naseralavi: Project administration, Supervision. "
+# roles as given by the corresponding author (2026-10-22, Software added for S. Naseralavi on 2026-12-10)
+CREDIT = ("Seyedsaber Naseralavi: Software, Project administration, Supervision. "
           "Akram Mazaheri: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, "
-          "Validation, Visualization, Writing - original draft, Writing - review and editing.")
+          "Validation, Visualization, Writing \u2013 original draft, Writing \u2013 review & editing.")
 
 FUNDING = "This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors."
 COMPETING = ("The authors declare that they have no known competing financial interests or personal relationships that could "
              "have appeared to influence the work reported in this paper.")
-DATA = (f"The software is available at {REPO} (archived at Zenodo, DOI {VERSION_DOI}). The NHTS public-use data are "
+DATA = (f"The software is available at {REPO} (archived on Zenodo, DOI {VERSION_DOI}, which resolves to the latest archived version). The NHTS public-use data are "
         "distributed by Oak Ridge National Laboratory (https://nhts.ornl.gov); pynhts downloads them from there and does not redistribute them.")
 EXEC_VERSION = (f"Not applicable: pynhts is a Python library without a separate executable. Install version {VERSION} with "
                 f"pip install pynhts=={VERSION}.")
 
-# (key, reference in the journal's style, LaTeX). The order is the order of first citation; numbers are 1..28.
+# (key, reference in the journal's style, LaTeX). The order is the order of first citation; numbers are 1..31.
 REFS = [
     ("mcguckin", "McGuckin N, Fucci A. Summary of travel trends: 2017 National Household Travel Survey. Report FHWA-PL-18-019. "
                  "Washington (DC): US Department of Transportation, Federal Highway Administration; 2018. "
@@ -375,6 +380,10 @@ REFS = [
               r"2016;2:e86. \url{https://doi.org/10.7717/peerj-cs.86}."),
     ("summarize", "Westat Transportation. summarizeNHTS: R package for summarizing NHTS data [software]. "
                   r"\url{https://github.com/Westat-Transportation/summarizeNHTS} [accessed 22 October 2026]."),
+    ("nhts2017", "byu-transpolab. nhts2017: National Household Travel Survey data, R package version 0.2.9000 [software]. "
+                 r"\url{https://github.com/byu-transpolab/nhts2017} [accessed 10 December 2026]."),
+    ("tripaccess", "Cao S. tripaccess: American travel behavior and access datasets, R package version 0.1.0 [software]. CRAN; 2026. "
+                   r"\url{https://doi.org/10.32614/CRAN.package.tripaccess}."),
     ("lumley", r"Lumley T. Analysis of complex survey samples. J Stat Softw 2004;9(8). \url{https://doi.org/10.18637/jss.v009.i08}."),
     ("samplics", "Diallo M. samplics: a Python package for selecting, weighting and analyzing data from complex sampling designs. "
                  r"J Open Source Softw 2021;6:3376. \url{https://doi.org/10.21105/joss.03376}."),
@@ -382,8 +391,8 @@ REFS = [
                r"\url{https://doi.org/10.1007/978-0-387-35099-8}."),
     ("weighting", "Roth SB, DeMatteis J, Dai Y. 2017 NHTS weighting report. Westat, prepared for the Federal Highway Administration; "
                   r"2017. \url{https://nhts.ornl.gov/assets/2017\%20NHTS\%20Weighting\%20Report.pdf} [accessed 22 October 2026]."),
-    ("software", "Naseralavi SS. pynhts: survey-weight-aware access to US National Household Travel Survey microdata. "
-                 f"Version {VERSION} [software]. Zenodo; 2026 Oct 22. "
+    ("software", "Naseralavi S, Mazaheri A. pynhts: survey-weight-aware access to US National Household Travel Survey microdata. "
+                 f"Version {VERSION} [software]. Zenodo; 2026. "
                  r"\url{https://doi.org/" + VERSION_DOI + "}."),
 ]
 CITE_KEYS = [k for k, _ in REFS]

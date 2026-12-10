@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 (2026-12-10)
+
+* **Release for citation and journal submission; no change to the package code.** Authors in the software record: Seyedsaber Naseralavi and
+  Akram Mazaheri (`CITATION.cff`, `.zenodo.json`, `pyproject.toml`). This is the version described in the SoftwareX manuscript and archived on Zenodo
+  (all versions: 10.5281/zenodo.23573454). Since 0.10.0 only a local tool was added (`tools/compendium/export_markdown.py`, not shipped).
+
 ## 0.10.0 (2026-10-23)
 
 * **`pynhts.compendium`: the FHWA/ORNL NHTS Compendium of Uses (2006-2025) as a searchable, auditable corpus.** One table of unique studies (merged from 12 PDF editions and the 2023-2025 interactive-search export, with provenance of every edition a study appeared in), tagged by what each abstract says about NHTS waves, model families (logit/choice, count, OLS, SEM, PSM, machine learning ...), survey weights, design-based variance estimation and resampling/validation. `search(...)` (words, wave, model family, domain, topic, years, flags), `get`, `to_bibtex`, `audit_summary`, `advise(topic_or_mode)` (the **Methodological Advisor**: what earlier studies of a topic did, plus the design pitfalls measured by the pynhts audit of 22 published studies: standard-error inflation, lost significance, sign flips, SMOTE leakage), `register()` (the L0-L3 register bridged to the compendium rows) and the command line `pynhts compendium search|advise|audit|bibtex`. The package ships bibliographic data and a sorted term index, not the abstracts (they belong to their publishers). Docs: `docs/compendium.md`; AGENTS.md section "Prior literature".

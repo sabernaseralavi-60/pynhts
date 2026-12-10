@@ -8,7 +8,7 @@
 Typed, survey-weight-aware Python access to US National Household Travel Survey (NHTS)
 microdata.
 
-> **Scope and status (0.10.0, alpha).** The **2001**, **2009**, **2017** and **2022** (NextGen)
+> **Scope and status (0.10.1, alpha).** The **2001**, **2009**, **2017** and **2022** (NextGen)
 > waves are supported. The API may still change. Results are validated against published tables:
 > for 2009, 35 of 40 figures of the *Summary of Travel Trends* reproduce completely (the other 5
 > reproduce the estimate; the report's margin of error uses another multiplier), for 2001 40 of
@@ -168,4 +168,4 @@ pytest -m network -o addopts=-ra   # live ORNL download, manual only
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23573454.svg)](https://doi.org/10.5281/zenodo.23573454)
 
-Cite the software with the Zenodo DOI [10.5281/zenodo.23573454](https://doi.org/10.5281/zenodo.23573454) (all versions; version 0.8.1 is 10.5281/zenodo.23575312; version 0.8.0 is 10.5281/zenodo.23573455), see [CITATION.cff](https://github.com/sabernaseralavi-60/pynhts/blob/main/CITATION.cff). License: BSD-3-Clause.
+Cite the software with the Zenodo DOI [10.5281/zenodo.23573454](https://doi.org/10.5281/zenodo.23573454) (all versions, resolves to the latest; version 0.8.1 is 10.5281/zenodo.23575312; version 0.8.0 is 10.5281/zenodo.23573455). Authors: Seyedsaber Naseralavi and Akram Mazaheri, see [CITATION.cff](https://github.com/sabernaseralavi-60/pynhts/blob/main/CITATION.cff). License: BSD-3-Clause.

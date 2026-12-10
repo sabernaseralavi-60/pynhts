@@ -8,7 +8,7 @@ tags:
   - replicate weights
   - reproducibility
 authors:
-  - name: Seyed Saber Naseralavi
+  - name: Seyedsaber Naseralavi
     orcid: 0000-0002-5392-910X
     affiliation: 1
     corresponding: true

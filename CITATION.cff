@@ -1,20 +1,30 @@
 cff-version: 1.2.0
 message: "If you use pynhts, please cite it as below."
 title: "pynhts: survey-weight-aware access to US National Household Travel Survey microdata"
-version: 0.10.0
-date-released: 2026-10-23
+version: 0.10.1
+date-released: 2026-12-10
 license: BSD-3-Clause
 doi: "10.5281/zenodo.23573454"   # Zenodo concept DOI: always resolves to the latest archived version
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.23573454"
+    description: "Zenodo, all versions (resolves to the latest)"
+  - type: doi
     value: "10.5281/zenodo.23575312"
     description: "Zenodo archive of version 0.8.1"
+  - type: doi
+    value: "10.5281/zenodo.23573455"
+    description: "Zenodo archive of version 0.8.0"
 repository-code: "https://github.com/sabernaseralavi-60/pynhts"
 authors:
   - family-names: Naseralavi
-    given-names: Seyed Saber
+    given-names: Seyedsaber
     orcid: "https://orcid.org/0000-0002-5392-910X"
     affiliation: "Department of Civil Engineering, Shahid Bahonar University of Kerman, Kerman, Iran"
+  - family-names: Mazaheri
+    given-names: Akram
+    orcid: "https://orcid.org/0009-0000-1439-3915"
+    affiliation: "Department of Civil and Environmental Engineering, Tarbiat Modares University, Tehran, Iran"
 keywords: [NHTS, travel survey, transportation, replicate weights, jackknife, Taylor series]
 abstract: >-
   Python library that downloads and verifies the 2001, 2009, 2017 and 2022 NHTS public-use files,

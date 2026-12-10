@@ -4,11 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pynhts"
-version = "0.10.0"
+version = "0.10.1"
 description = "Typed, survey-weight-aware access to US National Household Travel Survey microdata."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "Seyedsaber Naseralavi", email = "saber_naseralavi@uk.ac.ir" },
+    { name = "Akram Mazaheri" },
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",

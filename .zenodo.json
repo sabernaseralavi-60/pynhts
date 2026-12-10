@@ -4,20 +4,34 @@
   "upload_type": "software",
   "creators": [
     {
-      "name": "Naseralavi, Seyed Saber",
+      "name": "Naseralavi, Seyedsaber",
       "affiliation": "Department of Civil Engineering, Shahid Bahonar University of Kerman, Kerman, Iran",
       "orcid": "0000-0002-5392-910X"
+    },
+    {
+      "name": "Mazaheri, Akram",
+      "affiliation": "Department of Civil and Environmental Engineering, Tarbiat Modares University, Tehran, Iran",
+      "orcid": "0009-0000-1439-3915"
     }
   ],
   "license": "bsd-3-clause",
   "access_right": "open",
   "language": "eng",
-  "keywords": ["NHTS", "travel survey", "transportation", "replicate weights", "jackknife", "Taylor series", "survey weights"],
+  "keywords": [
+    "NHTS",
+    "travel survey",
+    "transportation",
+    "replicate weights",
+    "jackknife",
+    "Taylor series",
+    "survey weights"
+  ],
   "related_identifiers": [
     {
       "relation": "isSupplementTo",
       "identifier": "https://github.com/sabernaseralavi-60/pynhts",
       "scheme": "url"
     }
-  ]
+  ],
+  "version": "0.10.1"
 }

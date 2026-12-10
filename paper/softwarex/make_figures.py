@@ -61,7 +61,7 @@ def fig1() -> None:
     amber = dict(fc="#fdf3e1", ec="#e8a33d")
     box(ax, 0.2, 3.8, 5.7, 1.3, "pynhts.concepts + pynhts.harmonize",
         "44 concepts, 19 crosswalks between waves;|guards for top-codes and national-only columns", **amber)
-    box(ax, 6.3, 3.8, 5.5, 1.3, "analysis layer", "aggregate, features, study, trends,|tables, viz, leakage-safe splits", **amber)
+    box(ax, 6.3, 3.8, 5.5, 1.3, "analysis layer", "aggregate, features, study, trends,|models, validate, tables, viz", **amber)
     for x, xt in ((2.0, 2.6), (6.0, 6.0), (10.0, 9.2)):
         arrow(ax, x, 5.4, xt, 5.1)
     green = dict(fc="#e8f4ea", ec="#3a8a4f")
@@ -100,15 +100,23 @@ def fig2() -> None:
     plt.close(fig)
 
 
+# first author and year of each audited study (docs/paper_data_audit/README.md); P04 (non-US survey) and P08 (duplicate) excluded
+LABEL = {"p01": "Yang 2011", "p02": "Zhou 2014", "p03": "Quinn 2016", "p05": "Deka 2019", "p06": "Jia 2019",
+         "p07": "Krizek 2019", "p09": "Fu 2020", "p10": "Lidbe 2021", "p11": "Alberini 2021", "p12": "Xue 2021",
+         "p13": "Zhang 2018a", "p14": "Zhang 2018b", "p15": "Zhang 2018c", "p16": "Sabouri 2020", "p17": "Jia 2020",
+         "p18": "Jiao 2020", "p19": "Sadeghvaziri 2020", "p20": "Shirgaokar 2021", "p21": "Barua 2021", "p22": "Wu 2021",
+         "p23": "Su 2021", "p24": "Naseralavi 2025 (own)"}
+
+
 def fig3() -> None:
     rows = []
     for f in sorted(RES.glob("p[0-9][0-9]_*.csv")):
         t = pd.read_csv(f)
         t = t[t["status"].isin(COL)]
         n = len(t)
-        rows.append({"paper": f.stem[:3].upper(), **{s: (t["status"] == s).sum() / n * 100 for s in COL}, "n": n})
+        rows.append({"paper": f"{f.stem[:3].upper()} {LABEL[f.stem[:3]]}", **{s: (t["status"] == s).sum() / n * 100 for s in COL}, "n": n})
     d = pd.DataFrame(rows).sort_values(["EXACT", "CLOSE"], ascending=True)
-    fig, ax = plt.subplots(figsize=(5.2, 5.4))
+    fig, ax = plt.subplots(figsize=(5.6, 5.6))
     left = np.zeros(len(d))
     for st in COL:
         ax.barh(d["paper"] + "  (n=" + d["n"].astype(str) + ")", d[st], left=left, color=COL[st], label=st, height=0.75)

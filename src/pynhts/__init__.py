@@ -7,7 +7,7 @@ from pynhts.core.validity import answer_status, valid
 
 from pynhts import aggregate, compendium, eda, features, models, quality, study, transform, trends, validate  # isort: skip
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 __all__ = ["NHTSData", "__version__", "aggregate", "answer_status", "compendium", "concepts", "describe", "dictionary", "eda",
            "features", "harmonize", "load", "models", "quality", "rates", "stats", "study", "transform", "trends", "valid",
            "validate"]
